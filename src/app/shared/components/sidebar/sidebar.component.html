@@ -1,0 +1,165 @@
+<aside class="w-52 flex flex-col flex-shrink-0 bg-[#07183D] select-none h-screen">
+
+  <!-- Logo -->
+  <div class="px-4 py-[14px] border-b border-white/[.07]">
+    <div class="flex items-center gap-2.5">
+      <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+        <rect x="2"  y="2"  width="17" height="17" rx="5" fill="#2EC4C4"/>
+        <rect x="21" y="2"  width="17" height="17" rx="5" fill="#E63946"/>
+        <rect x="2"  y="21" width="17" height="17" rx="5" fill="#0D2B6E"/>
+        <rect x="21" y="21" width="17" height="17" rx="5" fill="#F5B800"/>
+      </svg>
+      <div>
+        <div class="text-white font-bold text-sm tracking-widest leading-none">AUROLOGIX</div>
+        <div class="text-white/30 text-[9px] tracking-[.2em] uppercase mt-0.5">WMS v2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 py-4 overflow-y-auto px-2 space-y-0.5 ">
+
+    <p class="text-white/25 text-[9px] font-semibold tracking-[.18em] uppercase px-3 pb-2">Principal</p>
+
+    <a routerLink="/dashboard" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+       class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+              hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <a routerLink="/bodega" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+       class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+              hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+      </svg>
+      Mapa Bodega
+    </a>
+
+    <p class="text-white/25 text-[9px] font-semibold tracking-[.18em] uppercase px-3 pb-2 pt-4">Almacén</p>
+
+    <a routerLink="/racks" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+       class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+              hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM4 7V5a2 2 0 012-2h12a2 2 0 012 2v2M8 21v-4m4 4v-4m4 4v-4"/>
+      </svg>
+      Crear Rack
+    </a>
+
+    @if (canAdminInventory()) {
+      <a routerLink="/inventario" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+         class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+                hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 3h6M4 7h16M6 7l1 14h10l1-14M10 11v6m4-6v6"/>
+        </svg>
+        Inventario
+      </a>
+    }
+
+    @if (canAdjustInventory()) {
+      <a routerLink="/ajuste-inventario" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+         class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+                hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+        </svg>
+        Ajuste Inventario
+      </a>
+    }
+
+    @if (canViewHistory()) {
+      <a routerLink="/historial-ajustes" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+         class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+                hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        Historial Ajustes
+      </a>
+    }
+
+    @if (canAdminUsers()) {
+      <a routerLink="/usuarios" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+         class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+                hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m14-10a4 4 0 11-8 0 4 4 0 018 0zm3 11v-2a4 4 0 00-3-3.87m-2-8.13a4 4 0 010 7.75"/>
+        </svg>
+        Usuarios
+      </a>
+    }
+
+    <p class="text-white/25 text-[9px] font-semibold tracking-[.18em] uppercase px-3 pb-2 pt-4">Operaciones</p>
+
+    <a routerLink="/movimientos" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+       class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+              hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+      </svg>
+      Movimientos
+    </a>
+
+    <a routerLink="/importar-ordenes" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+       class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+              hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" 
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3 3m0 0l-3-3m3 3V8" />
+        </svg>
+      Importar Órdenes
+    </a>
+    <a routerLink="/ordenes" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+       class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+              hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+      <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+      </svg>
+      Órdenes
+    </a>
+
+    @if (canWrite()) {
+      <a routerLink="/picking" routerLinkActive="!text-white bg-white/[.08] border-l-[3px] !border-[#2EC4C4]"
+         class="flex items-center gap-2.5 px-3 py-[9px] rounded-lg text-white/50 text-[12.5px] font-medium
+                hover:bg-white/5 hover:text-white transition-all border-l-[3px] border-transparent">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        Picking
+      </a>
+    }
+
+  </nav>
+
+  <!-- User footer -->
+  <div class="px-3 py-3 border-t border-white/[.07] flex items-center gap-2.5">
+    <div class="w-7 h-7 rounded-full bg-[#2EC4C4] flex items-center justify-center
+                text-[10px] font-bold text-[#07183D] flex-shrink-0">{{ initials() }}</div>
+    <div class="flex-1 min-w-0">
+      <div class="text-white text-xs font-medium truncate">{{ nombre() }}</div>
+      <div class="text-white/30 text-[10px]">{{ rolLabel() }}</div>
+    </div>
+    <button (click)="logout()" title="Cerrar sesión"
+            class="text-white/25 hover:text-white/70 transition-colors p-1 rounded">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+      </svg>
+    </button>
+  </div>
+
+</aside>

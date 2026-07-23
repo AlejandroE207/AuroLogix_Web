@@ -1,0 +1,44 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: aurologix-web:latest
+    container_name: aurologix-web
+    ports:
+      - "4200:80"
+    environment:
+      # URL that the browser will call. Use your machine's LAN IP if testing
+      # from another device, or the backend's service name if it's also
+      # containerized on this same compose network (e.g. http://backend:8000).
+      API_URL: ${API_URL:-http://192.168.100.151:8000}
+    restart: unless-stopped
+
+  # Uncomment and adjust if you want to run the FastAPI backend from this same
+  # compose file. Update API_URL above to "http://backend:8000" if you do.
+  # backend:
+  #   build:
+  #     context: ../aurologix-backend
+  #     dockerfile: Dockerfile
+  #   container_name: aurologix-backend
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     DATABASE_URL: postgresql://user:pass@db:5432/aurologix
+  #   depends_on:
+  #     - db
+  #
+  # db:
+  #   image: postgres:16-alpine
+  #   container_name: aurologix-db
+  #   environment:
+  #     POSTGRES_USER: user
+  #     POSTGRES_PASSWORD: pass
+  #     POSTGRES_DB: aurologix
+  #   volumes:
+  #     - db_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+
+# volumes:
+#   db_data:

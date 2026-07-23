@@ -1,0 +1,631 @@
+<div class="space-y-5 fade-in">
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       BARRA DE PROGRESO DEL WIZARD
+  ══════════════════════════════════════════════════════════════════════════ -->
+  <div class="bg-white rounded-xl border border-gray-100 p-5">
+    <div class="flex items-center gap-0">
+
+      @for (step of [
+        { n: 1, label: 'Dimensiones' },
+        { n: 2, label: 'Niveles' },
+        { n: 3, label: 'Bloqueos' },
+        { n: 4, label: 'Resumen' }
+      ]; track step.n) {
+
+        <!-- Paso -->
+        <div class="flex items-center gap-2"
+             [class.flex-1]="!$last">
+
+          <div class="flex items-center gap-2">
+            <!-- Círculo -->
+            <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 transition-all"
+                 [class.bg-auro-teal]="paso() > step.n"
+                 [class.text-white]="paso() >= step.n"
+                 [class.bg-auro-mid]="paso() === step.n"
+                 [class.bg-gray-100]="paso() < step.n"
+                 [class.text-gray-400]="paso() < step.n">
+              @if (paso() > step.n) {
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+              } @else {
+                {{ step.n }}
+              }
+            </div>
+            <!-- Label -->
+            <span class="text-xs font-medium hidden sm:block"
+                  [class.text-auro-mid]="paso() === step.n"
+                  [class.text-auro-teal]="paso() > step.n"
+                  [class.text-gray-400]="paso() < step.n">
+              {{ step.label }}
+            </span>
+          </div>
+
+          <!-- Línea conectora -->
+          @if (!$last) {
+            <div class="flex-1 h-px mx-3 transition-all"
+                 [class.bg-auro-teal]="paso() > step.n"
+                 [class.bg-gray-200]="paso() <= step.n">
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       PASO 1: DIMENSIONES INICIALES
+  ══════════════════════════════════════════════════════════════════════════ -->
+  @if (paso() === 1) {
+    <div class="bg-white rounded-xl border border-gray-100 p-6 fade-in">
+
+      <div class="mb-6">
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Paso 1: Dimensiones del Rack</h3>
+        <p class="text-xs text-gray-400 mt-0.5">Define las dimensiones estructurales del rack de almacenamiento.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+
+        <!-- Código del Rack -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Código del Rack <span class="text-auro-red">*</span>
+          </label>
+          <input
+            type="text"
+            [ngModel]="codigoRack()"
+            (ngModelChange)="codigoRack.set($event)"
+            placeholder="Ej: R1, RACK-A2"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-700
+                   focus:outline-none focus:ring-2 focus:ring-auro-teal/30 focus:border-auro-teal
+                   transition-all placeholder:text-gray-300"
+            [class.border-red-300]="codigoRack().trim().length === 0">
+          @if (codigoRack().trim().length === 0) {
+            <p class="text-[10px] text-gray-400 mt-1">Ingresa un código identificador único</p>
+          }
+        </div>
+
+        <!-- Niveles máximos -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Niveles Máximos <span class="text-auro-red">*</span>
+          </label>
+          <input
+            type="number"
+            [ngModel]="nivelesMaximos()"
+            (ngModelChange)="nivelesMaximos.set($event ? +$event : null)"
+            placeholder="Ej: 5"
+            min="1"
+            max="20"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-700
+                   focus:outline-none focus:ring-2 focus:ring-auro-teal/30 focus:border-auro-teal
+                   transition-all placeholder:text-gray-300"
+            [class.border-red-300]="nivelesMaximos() !== null && nivelesMaximos()! <= 0">
+          <p class="text-[10px] text-gray-400 mt-1">Altura total del rack (1–20)</p>
+        </div>
+
+        <!-- Posiciones por nivel -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Posiciones por Nivel <span class="text-auro-red">*</span>
+          </label>
+          <input
+            type="number"
+            [ngModel]="posicionesPorNivel()"
+            (ngModelChange)="posicionesPorNivel.set($event ? +$event : null)"
+            placeholder="Ej: 10"
+            min="1"
+            max="50"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-700
+                   focus:outline-none focus:ring-2 focus:ring-auro-teal/30 focus:border-auro-teal
+                   transition-all placeholder:text-gray-300"
+            [class.border-red-300]="posicionesPorNivel() !== null && posicionesPorNivel()! <= 0">
+          <p class="text-[10px] text-gray-400 mt-1">Columnas de almacenamiento (1–50)</p>
+        </div>
+
+        <!-- Bodega -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Bodega <span class="text-auro-red">*</span>
+          </label>
+          <select
+            [ngModel]="bodega()"
+            (ngModelChange)="bodega.set($event)"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-700
+                   focus:outline-none focus:ring-2 focus:ring-auro-teal/30 focus:border-auro-teal
+                   transition-all bg-white cursor-pointer"
+            [class.border-red-300]="bodega() === null">
+            <option [ngValue]="null" disabled>Selecciona una bodega</option>
+            <option [ngValue]="1">1 - Mosquera</option>
+            <option [ngValue]="2">2 - Barranquilla</option>
+            <option [ngValue]="3">3 - Girón</option>
+          </select>
+          <p class="text-[10px] text-gray-400 mt-1">Bodega donde se ubicará el rack</p>
+        </div>
+
+      </div>
+
+      <!-- Preview de capacidad -->
+      @if (paso1Valido()) {
+        <div class="mt-5 p-4 bg-auro-navy/5 rounded-lg border border-auro-mid/10">
+          <div class="flex items-center gap-6">
+            <div class="text-center">
+              <div class="text-xl font-bold text-auro-mid">{{ nivelesMaximos() }}</div>
+              <div class="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">Niveles</div>
+            </div>
+            <div class="text-gray-300 text-lg font-light">×</div>
+            <div class="text-center">
+              <div class="text-xl font-bold text-auro-mid">{{ posicionesPorNivel() }}</div>
+              <div class="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">Posiciones</div>
+            </div>
+            <div class="text-gray-300 text-lg font-light">=</div>
+            <div class="text-center">
+              <div class="text-xl font-bold text-auro-teal">{{ totalPosiciones() }}</div>
+              <div class="text-[10px] text-gray-400 uppercase tracking-wide mt-0.5">Capacidad total</div>
+            </div>
+            <div class="ml-auto">
+              <span class="text-[11px] font-semibold text-auro-mid bg-auro-mid/10 px-3 py-1 rounded-full">
+                {{ codigoRack() }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Acción -->
+      <div class="flex justify-end mt-6 pt-5 border-t border-gray-100">
+        <button
+          (click)="irPaso2()"
+          [disabled]="!paso1Valido()"
+          class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold
+                 bg-auro-mid text-white transition-all
+                 hover:bg-auro-lit disabled:opacity-40 disabled:cursor-not-allowed">
+          Siguiente: Configurar Niveles
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       PASO 2: CONFIGURACIÓN DE RESERVAS POR NIVEL
+  ══════════════════════════════════════════════════════════════════════════ -->
+  @if (paso() === 2) {
+    <div class="bg-white rounded-xl border border-gray-100 p-6 fade-in">
+
+      <div class="mb-5">
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Paso 2: Tipo de Operación por Nivel</h3>
+        <p class="text-xs text-gray-400 mt-0.5">
+          Asigna el tipo de reserva para cada nivel del rack
+          <span class="font-semibold text-auro-mid">{{ codigoRack() }}</span>.
+          La visualización va de abajo hacia arriba, como un rack real.
+        </p>
+      </div>
+
+      <!-- Leyenda -->
+      <div class="flex items-center gap-4 mb-5 p-3 bg-gray-50 rounded-lg">
+        <span class="text-[10px] text-gray-400 uppercase tracking-wider font-medium">Leyenda:</span>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>Abastecimiento
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Picking
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-purple-700">
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Complementario
+        </span>
+      </div>
+
+      <!-- Lista de niveles (de arriba a abajo visualmente = mayor a menor) -->
+      <div class="space-y-2">
+        @for (nivelCfg of nivelesDesc(); track nivelCfg.nivel) {
+          <div class="flex items-center gap-4 p-3 rounded-lg border transition-all"
+               [class]="colorTipo(nivelCfg.tipoReserva)">
+
+            <!-- Indicador visual de nivel -->
+            <div class="flex items-center gap-2.5 flex-shrink-0 w-28">
+              <div class="w-2 h-2 rounded-full flex-shrink-0" [class]="colorIndicador(nivelCfg.tipoReserva)"></div>
+              <span class="text-[11px] font-bold uppercase tracking-wider">
+                Nivel {{ nivelCfg.nivel }}
+              </span>
+              @if (nivelCfg.nivel === nivelesMaximos()) {
+                <span class="text-[9px] bg-auro-mid/10 text-auro-mid px-1.5 py-0.5 rounded font-semibold tracking-wide">TOP</span>
+              }
+              @if (nivelCfg.nivel === 1) {
+                <span class="text-[9px] bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded font-semibold tracking-wide">SUELO</span>
+              }
+            </div>
+
+            <!-- Selector de tipo de reserva -->
+            <select
+              [ngModel]="nivelCfg.tipoReserva"
+              (ngModelChange)="setTipoReserva(nivelCfg.nivel, $event)"
+              class="flex-1 border rounded-md px-3 py-1.5 text-xs font-medium
+                     focus:outline-none focus:ring-2 focus:ring-offset-1 transition-all bg-white cursor-pointer
+                     border-current/20">
+              @for (tipo of TIPOS_RESERVA; track tipo) {
+                <option [value]="tipo">{{ tipo }}</option>
+              }
+            </select>
+
+            <!-- Badge de posiciones -->
+            <div class="text-[10px] flex-shrink-0 opacity-70">
+              {{ posicionesPorNivel() }} pos.
+            </div>
+
+          </div>
+        }
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex justify-between mt-6 pt-5 border-t border-gray-100">
+        <button (click)="irPasoAnterior()"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
+                       text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Volver
+        </button>
+        <button (click)="irPaso3()"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold
+                       bg-auro-mid text-white hover:bg-auro-lit transition-all">
+          Siguiente: Configurar Bloqueos
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       PASO 3: MATRIZ DE BLOQUEOS VISUALES
+  ══════════════════════════════════════════════════════════════════════════ -->
+  @if (paso() === 3) {
+    <div class="bg-white rounded-xl border border-gray-100 p-6 fade-in">
+
+      <div class="mb-5">
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Paso 3: Mapa de Bloqueos del Rack</h3>
+        <p class="text-xs text-gray-400 mt-0.5">
+          Haz clic sobre cualquier celda para marcarla como <span class="text-auro-red font-medium">Bloqueada</span>.
+          Vuelve a hacer clic para desbloquearla.
+        </p>
+      </div>
+
+      <!-- Stats rápidos -->
+      <div class="grid grid-cols-3 gap-3 mb-5">
+        <div class="text-center p-3 bg-gray-50 rounded-lg">
+          <div class="text-lg font-bold text-auro-mid">{{ totalPosiciones() }}</div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wide">Total</div>
+        </div>
+        <div class="text-center p-3 bg-emerald-50 rounded-lg">
+          <div class="text-lg font-bold text-emerald-600">{{ totalDisponibles() }}</div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wide">Disponibles</div>
+        </div>
+        <div class="text-center p-3 bg-red-50 rounded-lg">
+          <div class="text-lg font-bold text-auro-red">{{ totalBloqueadas() }}</div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wide">Bloqueadas</div>
+        </div>
+      </div>
+
+      <!-- Etiquetas de posición (header) -->
+      <div class="overflow-x-auto">
+        <div [style.min-width.px]="posicionesPorNivel()! * 46 + 80">
+
+          <!-- Header de columnas -->
+          <div class="flex gap-1 mb-1 pl-20">
+            @for (pos of posicionesArray(); track pos) {
+              <div class="w-10 text-center text-[9px] text-gray-400 font-medium flex-shrink-0">
+                P{{ pos }}
+              </div>
+            }
+          </div>
+
+          <!-- Filas de la matriz (niveles de arriba a abajo visualmente) -->
+          @for (nivelCfg of nivelesDesc(); track nivelCfg.nivel) {
+            <div class="flex items-center gap-1 mb-1">
+
+              <!-- Label de nivel -->
+              <div class="w-20 flex-shrink-0 flex items-center gap-1.5 pr-2">
+                <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" [class]="colorIndicador(nivelCfg.tipoReserva)"></div>
+                <span class="text-[10px] font-semibold text-gray-500 whitespace-nowrap">N{{ nivelCfg.nivel }}</span>
+                <span class="text-[8px] px-1 py-0.5 rounded font-medium flex-shrink-0"
+                      [class]="colorTipoBadge(nivelCfg.tipoReserva)">
+                  {{ nivelCfg.tipoReserva.substring(0, 3).toUpperCase() }}
+                </span>
+              </div>
+
+              <!-- Celdas de posición -->
+              @for (pos of posicionesArray(); track pos) {
+                <button
+                  type="button"
+                  (click)="toggleCelda(nivelCfg.nivel, pos)"
+                  [title]="cellId(nivelCfg.nivel, pos)"
+                  class="w-10 h-10 rounded-md border text-[8px] font-bold flex-shrink-0
+                         transition-all duration-150 cursor-pointer leading-tight
+                         flex items-center justify-center text-center"
+                  [class]="isBloqueada(nivelCfg.nivel, pos)
+                    ? 'bg-auro-red border-red-400 text-white shadow-sm scale-95'
+                    : colorTipo(nivelCfg.tipoReserva) + ' hover:brightness-95 hover:scale-95'">
+                  @if (isBloqueada(nivelCfg.nivel, pos)) {
+                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                    </svg>
+                  } @else {
+                    {{ pos }}
+                  }
+                </button>
+              }
+
+            </div>
+          }
+
+          <!-- Flecha indicadora de orientación del rack -->
+          <div class="flex items-center gap-2 mt-3 pl-20">
+            <div class="flex items-center gap-1 text-[9px] text-gray-400">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+              </svg>
+              Nivel 1 (suelo)
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex justify-between mt-6 pt-5 border-t border-gray-100">
+        <button (click)="irPasoAnterior()"
+                class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
+                       text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Volver
+        </button>
+        <button (click)="irPaso4()"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold
+                       bg-auro-mid text-white hover:bg-auro-lit transition-all">
+          Siguiente: Ver Resumen
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════════════════
+       PASO 4: RESUMEN Y ENVÍO
+  ══════════════════════════════════════════════════════════════════════════ -->
+  @if (paso() === 4) {
+    <div class="space-y-4 fade-in">
+
+      <!-- ── Alerta de éxito ── -->
+      @if (success()) {
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-emerald-800">
+                {{ successMessage() }}
+              </p>
+              <p class="text-xs text-emerald-600">
+                {{ totalPosiciones() }} posiciones registradas para el rack <strong>{{ codigoRack() }}</strong>.
+              </p>
+            </div>
+          </div>
+          <button (click)="resetWizard()"
+                  class="text-emerald-600 hover:text-emerald-800 text-xs font-medium underline">
+            Crear otro rack
+          </button>
+        </div>
+      }
+
+      <!-- ── Alerta de error ── -->
+      @if (submitError()) {
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-auro-red" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <p class="text-sm text-red-700">{{ submitError() }}</p>
+        </div>
+      }
+
+      <!-- ── Panel de resumen ── -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        <!-- Datos generales -->
+        <div class="bg-white rounded-xl border border-gray-100 p-5">
+          <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+            Datos del Rack
+          </h4>
+          <dl class="space-y-3">
+            <div class="flex justify-between items-center">
+              <dt class="text-xs text-gray-500">Código</dt>
+              <dd class="text-sm font-bold text-auro-mid">{{ codigoRack() }}</dd>
+            </div>
+            <div class="flex justify-between items-center">
+              <dt class="text-xs text-gray-500">Niveles</dt>
+              <dd class="text-sm font-semibold text-gray-700">{{ nivelesMaximos() }}</dd>
+            </div>
+            <div class="flex justify-between items-center">
+              <dt class="text-xs text-gray-500">Posiciones por nivel</dt>
+              <dd class="text-sm font-semibold text-gray-700">{{ posicionesPorNivel() }}</dd>
+            </div>
+            <div class="h-px bg-gray-100"></div>
+            <div class="flex justify-between items-center">
+              <dt class="text-xs text-gray-500">Total posiciones</dt>
+              <dd class="text-sm font-bold text-auro-mid">{{ totalPosiciones() }}</dd>
+            </div>
+            <div class="flex justify-between items-center">
+              <dt class="text-xs text-gray-500">Disponibles</dt>
+              <dd class="text-sm font-semibold text-emerald-600">{{ totalDisponibles() }}</dd>
+            </div>
+            <div class="flex justify-between items-center">
+              <dt class="text-xs text-gray-500">Bloqueadas</dt>
+              <dd class="text-sm font-semibold text-auro-red">{{ totalBloqueadas() }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Niveles configurados -->
+        <div class="bg-white rounded-xl border border-gray-100 p-5">
+          <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">
+            Configuración de Niveles
+          </h4>
+          <div class="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+            @for (nivelCfg of nivelesDesc(); track nivelCfg.nivel) {
+              <div class="flex items-center justify-between p-2 rounded-lg"
+                   [class]="colorTipo(nivelCfg.tipoReserva)">
+                <div class="flex items-center gap-2">
+                  <div class="w-1.5 h-1.5 rounded-full" [class]="colorIndicador(nivelCfg.tipoReserva)"></div>
+                  <span class="text-xs font-medium">Nivel {{ nivelCfg.nivel }}</span>
+                  @if (nivelCfg.nivel === nivelesMaximos()) {
+                    <span class="text-[9px] bg-current/10 px-1 rounded font-semibold">TOP</span>
+                  }
+                </div>
+                <span class="text-[11px] font-semibold">{{ nivelCfg.tipoReserva }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── Mapa final del rack ── -->
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <div class="flex items-center justify-between mb-5">
+          <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            Mapa del Rack · {{ codigoRack() }}
+          </h4>
+          <div class="flex items-center gap-3 text-[10px]">
+            <span class="inline-flex items-center gap-1.5 text-emerald-600">
+              <span class="w-2.5 h-2.5 rounded bg-emerald-100 border border-emerald-300"></span>
+              Disponible
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-auro-red">
+              <span class="w-2.5 h-2.5 rounded bg-auro-red"></span>
+              Bloqueada
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <div [style.min-width.px]="posicionesPorNivel()! * 46 + 80">
+            <div class="flex gap-1 mb-1 pl-20">
+              @for (pos of posicionesArray(); track pos) {
+                <div class="w-10 text-center text-[9px] text-gray-400 font-medium flex-shrink-0">
+                  P{{ pos }}
+                </div>
+              }
+            </div>
+
+            @for (nivelCfg of nivelesDesc(); track nivelCfg.nivel) {
+              <div class="flex items-center gap-1 mb-1">
+                <div class="w-20 flex-shrink-0 flex items-center gap-1.5 pr-2">
+                  <div class="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                       [class]="colorIndicador(nivelCfg.tipoReserva)"></div>
+                  <span class="text-[10px] font-semibold text-gray-500 whitespace-nowrap">
+                    N{{ nivelCfg.nivel }}
+                  </span>
+                  <span class="text-[8px] px-1 py-0.5 rounded font-medium flex-shrink-0"
+                        [class]="colorTipoBadge(nivelCfg.tipoReserva)">
+                    {{ nivelCfg.tipoReserva.substring(0, 3).toUpperCase() }}
+                  </span>
+                </div>
+
+                @for (pos of posicionesArray(); track pos) {
+                  <div
+                    [title]="cellId(nivelCfg.nivel, pos)"
+                    class="w-10 h-10 rounded-md border text-[8px] font-bold flex-shrink-0
+                           flex items-center justify-center text-center"
+                    [class]="isBloqueada(nivelCfg.nivel, pos)
+                      ? 'bg-auro-red border-red-400 text-white shadow-sm'
+                      : colorTipo(nivelCfg.tipoReserva)">
+                    @if (isBloqueada(nivelCfg.nivel, pos)) {
+                      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+                      </svg>
+                    } @else {
+                      {{ pos }}
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="flex items-center gap-1 mt-3 pl-20 text-[9px] text-gray-400">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+              </svg>
+              Nivel 1 (suelo)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Acciones finales ── -->
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <div class="flex items-center justify-between">
+          <button (click)="irPasoAnterior()"
+                  [disabled]="submitting()"
+                  class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
+                         text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all
+                         disabled:opacity-40 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Volver a Bloqueos
+          </button>
+
+          <div class="flex items-center gap-3">
+            <button (click)="resetWizard()"
+                    [disabled]="submitting()"
+                    class="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-500
+                           border border-gray-200 hover:bg-gray-50 transition-all
+                           disabled:opacity-40 disabled:cursor-not-allowed">
+              Cancelar
+            </button>
+            <button
+              (click)="confirmarYGuardar()"
+              [disabled]="submitting() || success()"
+              class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold
+                     bg-auro-teal text-white hover:bg-teal-500 transition-all
+                     disabled:opacity-40 disabled:cursor-not-allowed shadow-sm">
+              @if (submitting()) {
+                <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+                Guardando...
+              } @else if (success()) {
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                Guardado
+              } @else {
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+                </svg>
+                Confirmar y Guardar
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

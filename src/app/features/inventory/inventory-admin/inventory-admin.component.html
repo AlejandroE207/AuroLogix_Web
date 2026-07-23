@@ -1,0 +1,459 @@
+<div class="space-y-5 fade-in">
+
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+    <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-1">
+      <button (click)="setMode('pendientes')"
+              class="rounded-lg px-3 py-2 text-sm font-semibold transition-colors"
+              [class.bg-[#0D2B6E]]="mode() === 'pendientes'"
+              [class.text-white]="mode() === 'pendientes'"
+              [class.text-gray-500]="mode() !== 'pendientes'">
+        Pendientes
+      </button>
+      <button (click)="setMode('consolidado')"
+              class="rounded-lg px-3 py-2 text-sm font-semibold transition-colors"
+              [class.bg-[#0D2B6E]]="mode() === 'consolidado'"
+              [class.text-white]="mode() === 'consolidado'"
+              [class.text-gray-500]="mode() !== 'consolidado'">
+        Consolidado
+      </button>
+    </div>
+    <button (click)="refreshCurrentView()"
+            class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-[#0D2B6E] transition-colors hover:bg-gray-50">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5 19a9 9 0 0 0 14-3M19 5a9 9 0 0 0-14 3"/>
+      </svg>
+      Actualizar vista
+    </button>
+  </div>
+
+  @if (mode() === 'pendientes') {
+
+  <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-[#07183D] via-[#0D2B6E] to-[#123A8A] text-white shadow-[0_20px_60px_rgba(7,24,61,0.28)]">
+    <div class="grid gap-6 p-6 lg:grid-cols-[1.15fr_0.85fr] lg:p-7">
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
+          Administrador de inventario
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-3xl font-bold tracking-tight lg:text-4xl">Posiciones auxiliares pendientes</h2>
+          <p class="max-w-2xl text-sm leading-6 text-white/72">
+            Revisa los conteos cargados por bodega, valida la información de cada posición y aprueba el cierre cuando todo esté consistente.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs">
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Total: {{ stats().total }}</span>
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Con conteo 1: {{ stats().conConteo1 }}</span>
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Con conteo 2: {{ stats().conConteo2 }}</span>
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Adicionales: {{ stats().adicionales }}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Pendientes</div>
+          <div class="mt-3 text-3xl font-bold">{{ stats().total }}</div>
+          <div class="mt-1 text-xs text-white/60">posiciones listas para revisión</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Primer conteo</div>
+          <div class="mt-3 text-3xl font-bold">{{ stats().conConteo1 }}</div>
+          <div class="mt-1 text-xs text-white/60">con información inicial</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Segundo conteo</div>
+          <div class="mt-3 text-3xl font-bold">{{ stats().conConteo2 }}</div>
+          <div class="mt-1 text-xs text-white/60">para contraste o doble validación</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Conteos extra</div>
+          <div class="mt-3 text-3xl font-bold">{{ stats().adicionales }}</div>
+          <div class="mt-1 text-xs text-white/60">casos con seguimiento adicional</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (notice()) {
+    <div class="rounded-2xl border px-4 py-3 text-sm shadow-sm"
+         [class.border-emerald-200]="notice()!.type === 'success'"
+         [class.bg-emerald-50]="notice()!.type === 'success'"
+         [class.text-emerald-800]="notice()!.type === 'success'"
+         [class.border-rose-200]="notice()!.type === 'error'"
+         [class.bg-rose-50]="notice()!.type === 'error'"
+         [class.text-rose-700]="notice()!.type === 'error'">
+      {{ notice()!.text }}
+    </div>
+  }
+
+  <div class="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-[0_10px_30px_rgba(15,23,42,0.04)] lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h3 class="text-sm font-semibold text-[#0D2B6E]">Filtros de posiciones</h3>
+      <p class="text-[11px] text-gray-400">Busca por posición y limita el listado por estado.</p>
+    </div>
+    <div class="flex w-full flex-col gap-2 lg:flex-1 lg:flex-row lg:items-center lg:justify-end">
+      <div class="relative flex-1 lg:max-w-sm">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/>
+        </svg>
+        <input
+          type="text"
+          [value]="positionSearch()"
+          (input)="positionSearch.set($any($event.target).value)"
+          placeholder="Ej. R1-N2-P1"
+          class="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-10 text-sm text-gray-700 transition-colors placeholder:text-gray-400 hover:bg-white focus:bg-white" />
+        @if (positionSearch()) {
+          <button (click)="clearSearch()"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                  aria-label="Limpiar búsqueda">
+            Limpiar
+          </button>
+        }
+      </div>
+      <div class="flex-1 lg:max-w-xs">
+        <select
+          [value]="estadoFilter()"
+          (change)="estadoFilter.set(($any($event.target).value === 'all' ? 'all' : +$any($event.target).value))"
+          class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-white focus:bg-white">
+          <option value="all">Todos los estados</option>
+          @for (estado of estadoOptions(); track estado.value) {
+            <option [value]="estado.value">{{ estado.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-500 lg:min-w-52">
+        <span>Coincidencias</span>
+        <span class="font-semibold text-[#0D2B6E]">{{ filteredItems().length }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+    <div class="flex items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-slate-50 via-white to-cyan-50/30 px-5 py-4">
+      <div class="flex items-center gap-2">
+        <div class="h-2.5 w-2.5 rounded-full bg-[#2EC4C4]"></div>
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Pendientes de aprobación</h3>
+      </div>
+      <span class="text-[11px] text-gray-400">{{ filteredItems().length }} registro{{ filteredItems().length !== 1 ? 's' : '' }}</span>
+    </div>
+
+    @if (loading()) {
+      <div class="flex flex-col items-center gap-3 p-12 text-gray-300">
+        <svg class="h-8 w-8 animate-spin text-gray-200" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span class="text-sm">Cargando posiciones pendientes...</span>
+      </div>
+    } @else if (filteredItems().length === 0) {
+      <div class="flex flex-col items-center gap-3 p-12 text-gray-300">
+        <svg class="h-10 w-10 text-gray-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>
+        </svg>
+        <p class="text-sm text-gray-400">No hay posiciones pendientes para el filtro actual.</p>
+      </div>
+    } @else {
+      <div class="hidden grid-cols-[11rem_1.6fr_0.9fr_1.2fr_0.8fr] gap-4 border-b border-gray-100 bg-slate-50/80 px-5 py-2.5 text-[10px] font-medium uppercase tracking-wider text-gray-400 lg:grid">
+        <div>Posición</div>
+        <div>Item / lote</div>
+        <div>Conteos</div>
+        <div>Estado</div>
+        <div class="text-right">Acción</div>
+      </div>
+
+      @for (item of filteredItems(); track trackById($index, item)) {
+        <article class="border-b border-gray-50 last:border-0 transition-colors hover:bg-slate-50/40">
+          <div class="grid gap-4 px-5 py-5 lg:grid-cols-[11rem_1.6fr_0.9fr_1.2fr_0.8fr] lg:items-start">
+            <div class="flex items-start gap-3">
+              <div class="mt-1 h-10 w-1.5 rounded-full bg-[#2EC4C4]"></div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-mono text-gray-400">#{{ item.id }}</div>
+                <div class="truncate text-sm font-semibold text-[#0D2B6E]">{{ item.cod_posicion }}</div>
+                <div class="mt-1 text-[11px] text-gray-400">Posición {{ item.id_posicion }}</div>
+              </div>
+            </div>
+
+            <div class="min-w-0 space-y-2">
+              <div>
+                <div class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Descripción</div>
+                <div class="mt-1 text-sm font-medium text-slate-700">{{ item.descripcion }}</div>
+              </div>
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                <span class="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-600">{{ item.tipo_item }}</span>
+                <span class="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-600">Unidad: {{ item.unidad_medida }}</span>
+                <span class="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-600">ID item: {{ item.id_item }}</span>
+                <span class="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-600">Lote: {{ item.lote }}</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Conteos</div>
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                      [class]="conteoBadge(1)">
+                  Conteo 1
+                </span>
+                @if (item.conteo_1) {
+                  <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] text-slate-600">{{ item.conteo_1.cantidad }} u.</span>
+                  <span class="rounded-full bg-white px-2.5 py-1 text-[11px] text-slate-500 border border-slate-200">{{ userLabel(item.conteo_1.id_usuario) }}</span>
+                } @else {
+                  <span class="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] text-slate-400">Sin dato</span>
+                }
+                <span class="text-[11px] text-gray-400">{{ item.conteo_1 ? formatDate(item.conteo_1.fecha) : 'Pendiente' }}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                      [class]="conteoBadge(2)">
+                  Conteo 2
+                </span>
+                @if (item.conteo_2) {
+                  <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] text-slate-600">{{ item.conteo_2.cantidad }} u.</span>
+                  <span class="rounded-full bg-white px-2.5 py-1 text-[11px] text-slate-500 border border-slate-200">{{ userLabel(item.conteo_2.id_usuario) }}</span>
+                } @else {
+                  <span class="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] text-slate-400">Sin dato</span>
+                }
+                <span class="text-[11px] text-gray-400">{{ item.conteo_2 ? formatDate(item.conteo_2.fecha) : 'Pendiente' }}</span>
+              </div>
+              @if (item.conteos_adicionales.length > 0) {
+                <div class="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
+                  <span class="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">{{ item.conteos_adicionales.length }} adicionales</span>
+                  @for (conteo of item.conteos_adicionales; track conteo.id) {
+                    <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 font-medium text-amber-800">
+                      Conteo {{ conteo.num_cont }}: {{ conteo.cantidad }} u.
+                    </span>
+                    <span class="rounded-full border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-500">
+                      {{ userLabel(conteo.id_usuario) }}
+                    </span>
+                  }
+                  <span>Último: {{ formatDate(item.conteos_adicionales[item.conteos_adicionales.length - 1].fecha) }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[10px] uppercase tracking-[0.18em] text-gray-400">Validación</div>
+              <div class="rounded-2xl border border-gray-100 bg-slate-50 p-3">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+                  <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold" [class]="estadoBadge(item)">
+                    {{ estadoLabel(item) }}
+                  </span>
+                </div>
+                <!-- <div class="mt-2 text-[11px] leading-5 text-gray-500">
+                  Estado actual del registro de inventario según su proceso de conteo.
+                </div> -->
+              </div>
+            </div>
+
+            <div class="flex items-start justify-between gap-3 lg:flex-col lg:items-end">
+              <button (click)="approve(item)"
+                      [disabled]="approvingId() === item.id || item.estado !== 1"
+                      class="inline-flex items-center gap-2 rounded-xl bg-[#0D2B6E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#081f4d] disabled:cursor-not-allowed disabled:bg-slate-300">
+                @if (approvingId() === item.id) {
+                  <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                  </svg>
+                  Aprobando...
+                } @else {
+                  Aprobar
+                }
+              </button>
+              <div class="text-right text-[11px] text-gray-400">
+                ID invAux: {{ item.id }}
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    }
+  </div>
+
+  } @else {
+
+  <section class="overflow-hidden rounded-3xl bg-gradient-to-br from-[#07183D] via-[#0D2B6E] to-[#123A8A] text-white shadow-[0_20px_60px_rgba(7,24,61,0.28)]">
+    <div class="grid gap-6 p-6 lg:grid-cols-[1.15fr_0.85fr] lg:p-7">
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
+          Consolidado de inventario
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-3xl font-bold tracking-tight lg:text-4xl">Cantidades consolidadas por item</h2>
+          <p class="max-w-2xl text-sm leading-6 text-white/72">
+            Visualiza el total acumulado por producto y el detalle de lotes asociados para revisar stock, trazabilidad y distribución interna.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3 text-xs">
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Items: {{ consolidatedStats().totalItems }}</span>
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Cant. total: {{ consolidatedStats().totalCantidad }}</span>
+          <span class="rounded-full border border-white/10 bg-white/8 px-3 py-1.5">Lotes: {{ consolidatedStats().totalLotes }}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Productos</div>
+          <div class="mt-3 text-3xl font-bold">{{ consolidatedStats().totalItems }}</div>
+          <div class="mt-1 text-xs text-white/60">registros consolidados</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Cantidad total</div>
+          <div class="mt-3 text-3xl font-bold">{{ consolidatedStats().totalCantidad }}</div>
+          <div class="mt-1 text-xs text-white/60">unidades disponibles</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Lotes</div>
+          <div class="mt-3 text-3xl font-bold">{{ consolidatedStats().totalLotes }}</div>
+          <div class="mt-1 text-xs text-white/60">distribuidos en inventario</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+          <div class="text-[10px] uppercase tracking-[0.2em] text-white/50">Vista activa</div>
+          <div class="mt-3 text-3xl font-bold">{{ consolidatedFiltered().length }}</div>
+          <div class="mt-1 text-xs text-white/60">items filtrados</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if (notice()) {
+    <div class="rounded-2xl border px-4 py-3 text-sm shadow-sm"
+         [class.border-emerald-200]="notice()!.type === 'success'"
+         [class.bg-emerald-50]="notice()!.type === 'success'"
+         [class.text-emerald-800]="notice()!.type === 'success'"
+         [class.border-rose-200]="notice()!.type === 'error'"
+         [class.bg-rose-50]="notice()!.type === 'error'"
+         [class.text-rose-700]="notice()!.type === 'error'">
+      {{ notice()!.text }}
+    </div>
+  }
+
+  <div class="flex flex-col gap-3 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-[0_10px_30px_rgba(15,23,42,0.04)] lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h3 class="text-sm font-semibold text-[#0D2B6E]">Búsqueda rápida</h3>
+      <p class="text-[11px] text-gray-400">Filtra por código, descripción, tipo, unidad, lote o cantidad total.</p>
+    </div>
+    <div class="flex w-full flex-col gap-2 sm:flex-row lg:max-w-xl lg:flex-1 lg:justify-end">
+      <div class="relative flex-1">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/>
+        </svg>
+        <input
+          type="text"
+          [value]="consolidatedSearch()"
+          (input)="consolidatedSearch.set($any($event.target).value)"
+          placeholder="Ej. A11119, CABATEL, 601CN01"
+          class="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-10 text-sm text-gray-700 transition-colors placeholder:text-gray-400 hover:bg-white focus:bg-white" />
+        @if (consolidatedSearch()) {
+          <button (click)="clearConsolidatedSearch()"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
+                  aria-label="Limpiar búsqueda">
+            Limpiar
+          </button>
+        }
+      </div>
+      <div class="flex items-center justify-between gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm text-gray-500 sm:min-w-56">
+        <span>Coincidencias</span>
+        <span class="font-semibold text-[#0D2B6E]">{{ consolidatedFiltered().length }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <button (click)="exportConsolidatedExcel()"
+            [disabled]="exportingConsolidated()"
+            class="inline-flex items-center gap-2 rounded-xl bg-[#0D2B6E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#081f4d] disabled:cursor-not-allowed disabled:bg-slate-300">
+      @if (exportingConsolidated()) {
+        <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        Generando Excel...
+      } @else {
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/>
+        </svg>
+        Descargar Excel
+      }
+    </button>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+    <div class="flex items-center justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-slate-50 via-white to-cyan-50/30 px-5 py-4">
+      <div class="flex items-center gap-2">
+        <div class="h-2.5 w-2.5 rounded-full bg-[#2EC4C4]"></div>
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Inventario consolidado</h3>
+      </div>
+      <span class="text-[11px] text-gray-400">{{ consolidatedFiltered().length }} registro{{ consolidatedFiltered().length !== 1 ? 's' : '' }}</span>
+    </div>
+
+    @if (loadingConsolidated()) {
+      <div class="flex flex-col items-center gap-3 p-12 text-gray-300">
+        <svg class="h-8 w-8 animate-spin text-gray-200" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        <span class="text-sm">Cargando consolidado...</span>
+      </div>
+    } @else if (consolidatedFiltered().length === 0) {
+      <div class="flex flex-col items-center gap-3 p-12 text-gray-300">
+        <svg class="h-10 w-10 text-gray-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2"/>
+        </svg>
+        <p class="text-sm text-gray-400">No hay items para el filtro actual.</p>
+      </div>
+    } @else {
+      <div class="hidden grid-cols-[10rem_1fr_8rem_9rem] gap-4 border-b border-gray-100 bg-slate-50/80 px-5 py-2.5 text-[10px] font-medium uppercase tracking-wider text-gray-400 lg:grid">
+        <div>Item</div>
+        <div>Descripción / lotes</div>
+        <div class="text-right">Cantidad</div>
+        <div class="text-right">Tipo</div>
+      </div>
+
+      @for (item of consolidatedFiltered(); track trackByConsolidated($index, item)) {
+        <article class="border-b border-gray-50 last:border-0 transition-colors hover:bg-slate-50/40">
+          <div class="grid gap-4 px-5 py-5 lg:grid-cols-[10rem_1fr_8rem_9rem] lg:items-start">
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono text-gray-400">#{{ item.id_item }}</div>
+              <div class="truncate text-sm font-semibold text-[#0D2B6E]">{{ item.cod_item }}</div>
+              <div class="mt-1 text-[11px] text-gray-400">{{ item.unidad_medida }}</div>
+            </div>
+
+            <div class="min-w-0 space-y-2">
+              <div>
+                <div class="text-sm font-medium text-slate-700">{{ item.descripcion }}</div>
+                <div class="mt-1 flex flex-wrap gap-2 text-[11px]">
+                  <span class="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-600">{{ item.tipo_item }}</span>
+                  <span class="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 font-medium text-gray-600">{{ item.unidad_medida }}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                @for (lot of item.lotes; track lot.lote) {
+                  <span class="inline-flex items-center gap-1 rounded-full bg-[#2EC4C4]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0D2B6E]">
+                    <span class="font-mono text-[10px] text-gray-500">{{ lot.lote }}</span>
+                    <span class="text-gray-500">·</span>
+                    {{ lot.cantidad }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-[0.18em] text-gray-400 lg:hidden">Cantidad</div>
+              <div class="text-2xl font-bold text-[#0D2B6E] tabular-nums">{{ item.cantidad_total }}</div>
+              <div class="text-[11px] text-gray-400">unidades</div>
+            </div>
+
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-[0.18em] text-gray-400 lg:hidden">Tipo</div>
+              <div class="inline-flex rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-600">
+                {{ item.tipo_item }}
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    }
+  </div>
+
+  }
+
+</div>

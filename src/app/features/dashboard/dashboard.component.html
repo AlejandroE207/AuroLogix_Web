@@ -1,0 +1,115 @@
+<div class="space-y-5 fade-in">
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-6 gap-3">
+    @for (k of kpis(); track k.label) {
+      <div class="bg-white rounded-xl border border-gray-100 p-4 relative overflow-hidden"
+           [style.border-top]="'3px solid ' + k.accent">
+        <div class="text-[10px] text-gray-400 uppercase tracking-wider mb-2 font-medium">{{ k.label }}</div>
+        <div class="text-2xl font-bold leading-none" [style.color]="k.accent">{{ k.value | number }}</div>
+        @if (k.warn && k.value > 0) {
+          <span class="absolute top-2.5 right-2.5 flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-cols-2 gap-5">
+
+    <div class="bg-white rounded-xl border border-gray-100 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Ocupación por rack</h3>
+        <div class="flex gap-3 text-[10px] text-gray-400">
+          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-[#0D2B6E]"></span>Ocupadas</span>
+          <span class="flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm bg-[#E8F5E9] border border-[#A5D6A7]"></span>Disponibles</span>
+        </div>
+      </div>
+      @if (loading()) {
+        <div class="h-40 flex items-center justify-center text-gray-300 text-sm">Cargando...</div>
+      } @else {
+        <div style="position:relative;height:160px"><canvas #rackChart></canvas></div>
+      }
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-100 p-4">
+      <h3 class="text-sm font-semibold text-[#0D2B6E] mb-3">Estado de alertas</h3>
+      @if (loading()) {
+        <div class="h-40 flex items-center justify-center text-gray-300 text-sm">Cargando...</div>
+      } @else {
+        <div class="flex items-center gap-4">
+          <div style="position:relative;height:140px;width:140px;flex-shrink:0">
+            <canvas #alertChart></canvas>
+          </div>
+          <div class="space-y-2 text-[11px]">
+            @for (leg of alertLegend(); track leg.label) {
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm flex-shrink-0" [style.background]="leg.bg"></span>
+                <span class="text-gray-400">{{ leg.label }}:</span>
+                <span class="font-bold text-gray-700">{{ leg.value | number }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+
+  <!-- Positions table -->
+  <div class="bg-white rounded-xl border border-gray-100">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-50">
+      <h3 class="text-sm font-semibold text-[#0D2B6E]">Posiciones con producto</h3>
+      <div class="flex gap-1.5">
+        @for (t of filterTabs; track t.key) {
+          <button (click)="setFilter(t.key)"
+                  class="px-3 py-1 rounded-md text-[11px] font-medium border transition-all"
+                  [class]="filter() === t.key ? t.on : t.off">{{ t.label }}</button>
+        }
+      </div>
+    </div>
+    @if (loading()) {
+      <div class="p-8 text-center text-gray-300 text-sm">Cargando posiciones...</div>
+    } @else if (filteredPos().length === 0) {
+      <div class="p-8 text-center text-gray-300 text-sm">Sin posiciones para este filtro</div>
+    } @else {
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-gray-50">
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-5 py-2.5 w-28">Posición</th>
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-3 py-2.5">Producto</th>
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-3 py-2.5 w-24">Cantidad</th>
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-3 py-2.5 w-20">Lote</th>
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-3 py-2.5 w-28">Vencimiento</th>
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-3 py-2.5 w-24">Días</th>
+              <th class="text-left text-[10px] uppercase tracking-wider text-gray-400 font-medium px-3 py-2.5 w-24">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filteredPos(); track p.posicion_id) {
+              <tr class="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                <td class="px-5 py-3 font-mono text-[11px] font-bold text-[#0D2B6E]">{{ p.cod_posicion }}</td>
+                <td class="px-3 py-3 text-[12px] text-gray-700 max-w-[200px] truncate">{{ p.producto }}</td>
+                <td class="px-3 py-3 text-[12px] text-gray-600">{{ p.cantidad }} {{ p.unidad_medida }}</td>
+                <td class="px-3 py-3 font-mono text-[11px] text-gray-500">{{ p.lote }}</td>
+                <td class="px-3 py-3 text-[11px] text-gray-600">{{ p.fecha_vencimiento | date:'MMM yyyy' }}</td>
+                <td class="px-3 py-3 text-[11px]"
+                    [class.text-red-600]="(p.dias_restantes ?? 0) < 0"
+                    [class.font-bold]="(p.dias_restantes ?? 0) < 0">{{ diasLabel(p.dias_restantes) }}</td>
+                <td class="px-3 py-3">
+                  <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                        [class]="alertClass(p.estado_alerta)">{{ alertLabel(p.estado_alerta) }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</div>

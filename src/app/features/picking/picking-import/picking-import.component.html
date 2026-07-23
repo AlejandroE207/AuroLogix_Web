@@ -1,0 +1,205 @@
+<div class="space-y-5 fade-in max-w-3xl">
+
+  <!-- Zona de carga -->
+  <div class="bg-white rounded-xl border border-gray-100 p-6">
+    <h3 class="text-sm font-semibold text-[#0D2B6E] mb-1">Archivo de facturas</h3>
+    <p class="text-[11px] text-gray-400 mb-5">
+      Sube el archivo plano exportado desde tu sistema de facturación.
+      Formatos aceptados: <strong class="text-gray-600">.xlsx, .xls, .csv</strong>
+    </p>
+
+    <!-- Input oculto -->
+    <input #fileInput type="file" accept=".xlsx,.xls,.csv" class="hidden"
+           (change)="onFileSelected($event)">
+
+    @if (!selectedFile()) {
+      <!-- Zona drag & drop -->
+      <div class="border-2 border-dashed rounded-xl p-10 text-center transition-all cursor-pointer"
+           [class.border-[#2EC4C4]]="isDragOver()"
+           [class.bg-[#2EC4C4]/5]="isDragOver()"
+           [class.border-gray-200]="!isDragOver()"
+           [class.bg-gray-50]="!isDragOver()"
+           (click)="openFilePicker()"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave()"
+           (drop)="onDrop($event)">
+
+        <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 transition-colors"
+             [class.bg-[#2EC4C4]/15]="isDragOver()"
+             [class.bg-gray-100]="!isDragOver()">
+          <svg class="w-7 h-7 transition-colors"
+               [class.text-[#2EC4C4]]="isDragOver()"
+               [class.text-gray-400]="!isDragOver()"
+               fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z"/>
+          </svg>
+        </div>
+
+        <p class="text-sm font-medium text-gray-600 mb-1">
+          @if (isDragOver()) { Suelta el archivo aquí }
+          @else { Arrastra tu archivo aquí }
+        </p>
+        <p class="text-xs text-gray-400">o <span class="text-[#2EC4C4] font-semibold underline">haz clic para seleccionar</span></p>
+        <p class="text-[10px] text-gray-300 mt-3">.xlsx · .xls · .csv</p>
+      </div>
+
+    } @else {
+      <!-- Archivo seleccionado -->
+      <div class="flex items-center gap-4 p-4 bg-[#2EC4C4]/5 border border-[#2EC4C4]/25 rounded-xl">
+        <div class="w-10 h-10 rounded-lg bg-[#2EC4C4]/15 flex items-center justify-center flex-shrink-0">
+          <svg class="w-5 h-5 text-[#2EC4C4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-[#0D2B6E] truncate">{{ selectedFile()!.name }}</p>
+          <p class="text-[11px] text-gray-400 mt-0.5">{{ fileSize(selectedFile()!.size) }}</p>
+        </div>
+        @if (state() !== 'uploading') {
+          <button (click)="removeFile()"
+                  class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center
+                         justify-center text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        }
+      </div>
+
+      <!-- Botón importar -->
+      <div class="flex justify-end mt-4">
+        <button (click)="upload()" [disabled]="state() === 'uploading'"
+                class="flex items-center gap-2.5 bg-[#07183D] text-white px-6 py-2.5 rounded-lg
+                       text-sm font-semibold hover:bg-[#0D2B6E] transition-colors
+                       disabled:opacity-50 disabled:cursor-not-allowed">
+          @if (state() === 'uploading') {
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            Importando...
+          } @else {
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            Importar órdenes
+          }
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- ── Resultado ─────────────────────────────────────────────────────────── -->
+
+  @if (errorMsg()) {
+    <div class="bg-red-50 border border-red-200 rounded-xl p-5 flex items-start gap-3">
+      <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-red-700">Error al importar</p>
+        <p class="text-xs text-red-600 mt-0.5">{{ errorMsg() }}</p>
+      </div>
+    </div>
+  }
+
+  @if (result(); as r) {
+    <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
+
+      <!-- Encabezado del resultado -->
+      <div class="px-5 py-4 border-b border-gray-50 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-semibold text-[#0D2B6E]">Importación completada</p>
+            <p class="text-[11px] text-gray-400">{{ r.message }}</p>
+          </div>
+        </div>
+        <button (click)="reset()" class="text-[11px] text-gray-400 hover:text-gray-600 underline">
+          Nueva importación
+        </button>
+      </div>
+
+      <!-- Métricas -->
+      <div class="grid grid-cols-3 divide-x divide-gray-50 border-b border-gray-50">
+        <div class="px-5 py-4 text-center">
+          <div class="text-2xl font-bold text-emerald-600">{{ r.created_orders }}</div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-1">Órdenes creadas</div>
+        </div>
+        <div class="px-5 py-4 text-center">
+          <div class="text-2xl font-bold text-blue-600">{{ r.created_pickings }}</div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-1">Pickings creados</div>
+        </div>
+        <div class="px-5 py-4 text-center">
+          <div class="text-2xl font-bold" [class.text-[#E63946]]="r.skipped_rows > 0" [class.text-gray-400]="r.skipped_rows === 0">
+            {{ r.skipped_rows }}
+          </div>
+          <div class="text-[10px] text-gray-400 uppercase tracking-wider mt-1">Filas omitidas</div>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-5">
+
+        <!-- Órdenes registradas -->
+        @if (r.registered_orders.length > 0) {
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <h4 class="text-xs font-semibold text-gray-700">
+                Órdenes registradas exitosamente ({{ r.registered_orders.length }})
+              </h4>
+            </div>
+            <div class="space-y-1.5">
+              @for (codigo of r.registered_orders; track codigo) {
+                <div class="flex items-center gap-2.5 px-3 py-2 bg-emerald-50 border border-emerald-100 rounded-lg">
+                  <svg class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor"
+                       stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  <span class="font-mono text-[12px] font-semibold text-emerald-800">{{ codigo }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Órdenes no registradas -->
+        @if (r.not_registered_orders.length > 0) {
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-2 h-2 rounded-full bg-[#E63946]"></span>
+              <h4 class="text-xs font-semibold text-gray-700">
+                No registradas ({{ r.not_registered_orders.length }})
+              </h4>
+            </div>
+            <div class="space-y-1.5">
+              @for (item of r.not_registered_orders; track item.codigo) {
+                <div class="flex items-start gap-2.5 px-3 py-2.5 bg-red-50 border border-red-100 rounded-lg">
+                  <svg class="w-3.5 h-3.5 text-[#E63946] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor"
+                       stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                  </svg>
+                  <div>
+                    <span class="font-mono text-[12px] font-semibold text-red-800">{{ item.codigo }}</span>
+                    <p class="text-[11px] text-red-600 mt-0.5">{{ item.motivo }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+  }
+
+</div>

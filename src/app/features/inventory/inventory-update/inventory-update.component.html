@@ -1,0 +1,428 @@
+<!-- ═══ MODAL ACTUALIZAR ═══════════════════════════════════════════════════ -->
+@if (updateItem(); as item) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-6"
+       style="background:rgba(7,24,61,.5);backdrop-filter:blur(4px)"
+       (click)="closeUpdate()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-lg
+                animate-[fadeInUp_.2s_ease_both]"
+         (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="flex items-start justify-between px-6 pt-5 pb-4 border-b border-gray-50">
+        <div>
+          <div class="flex items-center gap-2 mb-0.5">
+            <div class="w-6 h-6 rounded-md bg-blue-100 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+              </svg>
+            </div>
+            <h3 class="text-base font-bold text-[#0D2B6E]">Actualizar item</h3>
+          </div>
+          <p class="text-[11px] text-gray-400 ml-8">
+            <span class="font-mono font-semibold text-[#0D2B6E]">{{ item.cod_posicion }}</span>
+            &nbsp;·&nbsp;{{ item.descripcion }}
+          </p>
+        </div>
+        <button (click)="closeUpdate()"
+                class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center
+                       text-gray-400 hover:text-gray-600 transition-colors ml-4 mt-0.5 flex-shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="updateForm" class="px-6 py-5 space-y-4">
+
+        <!-- Lote -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Lote
+          </label>
+          <input formControlName="lote" type="text" placeholder="Ej: LOT-2026-001"
+                 class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors"
+                 [class.border-red-300]="updateForm.get('lote')?.invalid && updateForm.get('lote')?.touched"
+                 [class.border-gray-200]="!(updateForm.get('lote')?.invalid && updateForm.get('lote')?.touched)">
+          @if (updateForm.get('lote')?.invalid && updateForm.get('lote')?.touched) {
+            <p class="text-[10px] text-red-500 mt-0.5">Requerido</p>
+          }
+        </div>
+
+        <!-- Cantidad + Unidad -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Cantidad
+          </label>
+          <div class="flex gap-2">
+            <input formControlName="cantidad" type="number" min="0.001" step="any"
+                   class="flex-1 border rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors"
+                   [class.border-red-300]="updateForm.get('cantidad')?.invalid && updateForm.get('cantidad')?.touched"
+                   [class.border-gray-200]="!(updateForm.get('cantidad')?.invalid && updateForm.get('cantidad')?.touched)">
+            <div class="px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-500 flex-shrink-0">
+              {{ item.unidad_medida }}
+            </div>
+          </div>
+          @if (updateForm.get('cantidad')?.invalid && updateForm.get('cantidad')?.touched) {
+            <p class="text-[10px] text-red-500 mt-0.5">Debe ser mayor a 0</p>
+          }
+        </div>
+
+        <!-- Fecha de vencimiento -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Fecha de vencimiento
+          </label>
+          <input formControlName="fecha_vencimiento" type="date"
+                 class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-700 transition-colors"
+                 [class.border-red-300]="updateForm.get('fecha_vencimiento')?.invalid && updateForm.get('fecha_vencimiento')?.touched"
+                 [class.border-gray-200]="!(updateForm.get('fecha_vencimiento')?.invalid && updateForm.get('fecha_vencimiento')?.touched)">
+        </div>
+
+        <!-- Motivo -->
+        <div>
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Motivo del ajuste <span class="text-[#E63946]">*</span>
+          </label>
+          <textarea formControlName="motivo" rows="3"
+                    placeholder="Describe brevemente el motivo del ajuste..."
+                    class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-700 resize-none leading-relaxed transition-colors"
+                    [class.border-red-300]="updateForm.get('motivo')?.invalid && updateForm.get('motivo')?.touched"
+                    [class.border-gray-200]="!(updateForm.get('motivo')?.invalid && updateForm.get('motivo')?.touched)">
+          </textarea>
+          @if (updateForm.get('motivo')?.invalid && updateForm.get('motivo')?.touched) {
+            <p class="text-[10px] text-red-500 mt-0.5">El motivo es requerido para auditoría</p>
+          }
+        </div>
+
+      </form>
+
+      <!-- Footer -->
+      <div class="px-6 pb-5 flex gap-2.5 justify-end border-t border-gray-50 pt-4">
+        <button (click)="closeUpdate()" [disabled]="submitting()"
+                class="px-4 py-2 text-sm text-gray-500 border border-gray-200 rounded-lg
+                       hover:bg-gray-50 transition-colors disabled:opacity-50">
+          Cancelar
+        </button>
+        <button (click)="submitUpdate()" [disabled]="submitting() || updateForm.invalid"
+                class="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold
+                       rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          @if (submitting()) {
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            Guardando...
+          } @else {
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            Guardar cambios
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ═══ MODAL ELIMINAR ═══════════════════════════════════════════════════════ -->
+@if (deleteItem(); as item) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-6"
+       style="background:rgba(7,24,61,.5);backdrop-filter:blur(4px)"
+       (click)="closeDelete()">
+    <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 w-full max-w-md
+                animate-[fadeInUp_.2s_ease_both]"
+         (click)="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="flex items-start justify-between px-6 pt-5 pb-4 border-b border-gray-50">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-[#E63946]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-[#0D2B6E]">Confirmar eliminación</h3>
+        </div>
+        <button (click)="closeDelete()"
+                class="w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center
+                       text-gray-400 hover:text-gray-600 transition-colors ml-4 flex-shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Detalle del item a eliminar -->
+      <div class="px-6 py-4">
+        <p class="text-xs text-gray-500 mb-3">
+          Vas a eliminar el siguiente item de la posición
+          <span class="font-mono font-semibold text-[#0D2B6E]">{{ item.cod_posicion }}</span>:
+        </p>
+        <div class="bg-red-50 border border-red-100 rounded-xl p-4 space-y-1.5">
+          <p class="text-sm font-semibold text-[#0D2B6E]">{{ item.descripcion }}</p>
+          <div class="flex gap-4 text-[11px] text-gray-500">
+            <span>Lote: <strong class="text-gray-700">{{ item.lote }}</strong></span>
+            <span>Cant.: <strong class="text-gray-700">{{ item.cantidad }} {{ item.unidad_medida }}</strong></span>
+          </div>
+          @if (item.fecha_vencimiento) {
+            <p class="text-[11px] text-gray-500">
+              Vence: <strong class="text-gray-700">{{ item.fecha_vencimiento | date:'dd MMM yyyy' }}</strong>
+            </p>
+          }
+        </div>
+        <p class="text-[11px] text-gray-400 mt-3">
+          Esta acción quedará registrada en el historial de ajustes y no puede deshacerse.
+        </p>
+      </div>
+
+      <!-- Motivo -->
+      <div class="px-6 pb-2">
+        <form [formGroup]="deleteForm">
+          <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">
+            Motivo de la eliminación <span class="text-[#E63946]">*</span>
+          </label>
+          <textarea formControlName="motivo" rows="3"
+                    placeholder="Describe el motivo de la eliminación..."
+                    class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-700 resize-none leading-relaxed transition-colors"
+                    [class.border-red-300]="deleteForm.get('motivo')?.invalid && deleteForm.get('motivo')?.touched"
+                    [class.border-gray-200]="!(deleteForm.get('motivo')?.invalid && deleteForm.get('motivo')?.touched)">
+          </textarea>
+          @if (deleteForm.get('motivo')?.invalid && deleteForm.get('motivo')?.touched) {
+            <p class="text-[10px] text-red-500 mt-0.5">El motivo es requerido para auditoría</p>
+          }
+        </form>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 pb-5 pt-4 flex gap-2.5 justify-end border-t border-gray-50 mt-4">
+        <button (click)="closeDelete()" [disabled]="submitting()"
+                class="px-4 py-2 text-sm text-gray-500 border border-gray-200 rounded-lg
+                       hover:bg-gray-50 transition-colors disabled:opacity-50">
+          Cancelar
+        </button>
+        <button (click)="submitDelete()" [disabled]="submitting() || deleteForm.invalid"
+                class="flex items-center gap-2 px-5 py-2 bg-[#E63946] text-white text-sm font-semibold
+                       rounded-lg hover:bg-red-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          @if (submitting()) {
+            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            Eliminando...
+          } @else {
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Confirmar eliminación
+          }
+        </button>
+      </div>
+
+    </div>
+  </div>
+}
+
+<!-- ═══ CONTENIDO PRINCIPAL ══════════════════════════════════════════════════ -->
+<div class="space-y-3 fade-in">
+
+  <!-- Toast de resultado -->
+  @if (actionResult(); as res) {
+    <div class="rounded-xl border px-4 py-3 flex items-center gap-3 text-sm transition-all"
+         [class]="res.ok ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'">
+      @if (res.ok) {
+        <svg class="w-4 h-4 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span class="text-emerald-700 font-medium">{{ res.msg }}</span>
+      } @else {
+        <svg class="w-4 h-4 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span class="text-red-600">{{ res.msg }}</span>
+      }
+    </div>
+  }
+
+  <!-- Leyenda -->
+  <div class="bg-white rounded-xl border border-gray-100 px-5 py-3 flex items-center gap-3 flex-wrap text-[10px] text-gray-500">
+    <span class="font-semibold text-[#0D2B6E] text-xs mr-1">Leyenda:</span>
+    @for (leg of legends; track leg.label) {
+      <span class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-sm inline-block flex-shrink-0"
+              [style.background]="leg.bg" [style.border]="leg.border ?? 'none'"></span>
+        {{ leg.label }}
+      </span>
+    }
+    <span class="ml-auto text-gray-400 italic">
+      @if (selectedPos()) { Posición seleccionada: <strong class="font-mono text-[#0D2B6E]">{{ selectedPos()!.cod_posicion }}</strong> }
+      @else { Haz clic en una posición del mapa para ver sus productos }
+    </span>
+  </div>
+
+  <!-- Layout: Mapa + Panel -->
+  <div class="flex gap-4" style="min-height:520px">
+
+    <!-- ── MAPA ─────────────────────────────────────────────────────────── -->
+    <div class="flex-1 bg-white rounded-xl border border-gray-100 p-5 overflow-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Plano de posiciones</h3>
+        @if (selectedPos()) {
+          <button (click)="clearSelection()"
+                  class="text-[11px] text-gray-400 hover:text-gray-600 flex items-center gap-1 underline">
+            Limpiar selección
+          </button>
+        }
+      </div>
+
+      @if (loadingMap()) {
+        <div class="flex items-center justify-center h-64 text-gray-300">
+          <div class="flex flex-col items-center gap-3">
+            <svg class="w-8 h-8 animate-spin text-gray-200" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            <span class="text-sm">Cargando mapa...</span>
+          </div>
+        </div>
+      } @else {
+        <div class="space-y-6 overflow-x-auto pb-2">
+          @for (rack of racks(); track rack.name) {
+            <div>
+              <div class="text-[10px] font-bold text-[#0D2B6E] tracking-widest uppercase mb-2">{{ rack.name }}</div>
+              <div class="space-y-1">
+                @for (nivel of rack.nivelNums.slice().reverse(); track nivel) {
+                  <div class="flex items-center gap-1">
+                    <span class="text-[9px] text-gray-300 w-5 text-right flex-shrink-0">N{{ nivel }}</span>
+                    <div class="flex gap-0.5">
+                      @for (pos of rack.niveles.get(nivel)!; track pos.pos) {
+                        <div [class]="posClass(pos)"
+                             [title]="pos.raw.cod_posicion + (pos.raw.producto ? ' — ' + pos.raw.producto : ' — Libre')"
+                             (click)="selectPos(pos)">
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ── PANEL DERECHO ──────────────────────────────────────────────────── -->
+    <div class="w-72 flex-shrink-0 flex flex-col gap-3 overflow-y-auto">
+
+      @if (!selectedPos()) {
+        <!-- Placeholder -->
+        <div class="bg-white rounded-xl border border-gray-100 flex-1 flex flex-col items-center
+                    justify-center text-gray-300 p-6">
+          <svg class="w-12 h-12 mb-3 text-gray-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+          </svg>
+          <p class="text-sm text-center text-gray-400 leading-relaxed">
+            Selecciona una posición en el mapa para ver y gestionar sus productos
+          </p>
+        </div>
+
+      } @else {
+        <!-- Encabezado de posición -->
+        <div class="bg-white rounded-xl border border-gray-100 p-4">
+          <div class="flex items-center justify-between">
+            <div class="font-mono text-lg font-bold text-[#0D2B6E]">{{ selectedPos()!.cod_posicion }}</div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold"
+                  [class]="estadoBadge(selectedPos()!.posicion_estado)">
+              {{ selectedPos()!.posicion_estado }}
+            </span>
+          </div>
+          <p class="text-[10px] text-gray-400 mt-1">ID: {{ selectedPos()!.posicion_id }}</p>
+        </div>
+
+        <!-- Lista de items -->
+        @if (loadingItems()) {
+          <div class="bg-white rounded-xl border border-gray-100 p-6 flex items-center justify-center">
+            <svg class="w-6 h-6 animate-spin text-gray-300" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+
+        } @else if (posItems().length === 0) {
+          <div class="bg-white rounded-xl border border-gray-100 p-6 flex flex-col items-center text-gray-300">
+            <svg class="w-8 h-8 mb-2 text-gray-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+            <p class="text-[11px] text-gray-400 text-center">Sin productos en esta posición</p>
+          </div>
+
+        } @else {
+          @for (item of posItems(); track item.id) {
+            <div class="bg-white rounded-xl border border-gray-100 p-4 hover:border-gray-200 transition-colors">
+
+              <!-- Item header -->
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                  <p class="text-[12px] font-semibold text-[#0D2B6E] leading-tight">{{ item.descripcion }}</p>
+                  <p class="text-[10px] text-gray-400 mt-0.5">
+                    {{ item.tipo_item }} · {{ item.cod_item }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Item metadata -->
+              <div class="space-y-1.5 text-[11px] mb-3">
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Lote</span>
+                  <span class="font-mono font-medium text-gray-700 truncate max-w-[140px]">{{ item.lote }}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-400">Cantidad</span>
+                  <span class="font-bold text-gray-700">{{ item.cantidad }} {{ item.unidad_medida }}</span>
+                </div>
+                @if (item.fecha_vencimiento) {
+                  <div class="flex justify-between">
+                    <span class="text-gray-400">Vencimiento</span>
+                    <span class="text-gray-700">{{ item.fecha_vencimiento | date:'dd/MM/yyyy' }}</span>
+                  </div>
+                }
+              </div>
+
+              <!-- Action buttons -->
+              <div class="flex gap-2 pt-3 border-t border-gray-50">
+                <button (click)="openUpdate(item)"
+                        class="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold
+                               bg-blue-50 text-blue-700 border border-blue-200 rounded-lg
+                               hover:bg-blue-100 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                  </svg>
+                  Actualizar
+                </button>
+                <button (click)="openDelete(item)"
+                        class="flex-1 flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold
+                               bg-red-50 text-[#E63946] border border-red-200 rounded-lg
+                               hover:bg-red-100 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                  Eliminar
+                </button>
+              </div>
+
+            </div>
+          }
+        }
+      }
+    </div>
+
+  </div>
+</div>

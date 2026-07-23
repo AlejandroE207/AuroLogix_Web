@@ -1,0 +1,198 @@
+<div class="min-h-full px-4 py-5 lg:px-6">
+  <div class="mx-auto max-w-7xl space-y-5">
+    <section class="rounded-3xl bg-white border border-slate-200 shadow-[0_18px_50px_rgba(15,23,42,0.08)] overflow-hidden">
+      <div class="bg-gradient-to-r from-[#07183D] via-[#0D2B6E] to-[#2EC4C4] px-6 py-5 text-white">
+        <p class="text-[11px] uppercase tracking-[.25em] text-white/70 font-semibold">Administración</p>
+        <h1 class="mt-1 text-2xl font-bold">Usuarios</h1>
+        <p class="mt-1 text-sm text-white/75">Crea nuevos usuarios o actualiza sus datos de acceso y estado.</p>
+      </div>
+
+      @if (notice) {
+        <div class="px-6 pt-5">
+          <div class="rounded-2xl px-4 py-3 text-sm border"
+               [class.border-emerald-200]="notice.type === 'success'"
+               [class.bg-emerald-50]="notice.type === 'success'"
+               [class.text-emerald-800]="notice.type === 'success'"
+               [class.border-rose-200]="notice.type === 'error'"
+               [class.bg-rose-50]="notice.type === 'error'"
+               [class.text-rose-800]="notice.type === 'error'">
+            {{ notice.text }}
+          </div>
+        </div>
+      }
+
+      <form class="grid gap-5 px-6 py-6 lg:grid-cols-2" [formGroup]="form" (ngSubmit)="save()">
+        <label class="space-y-2 text-sm text-slate-700">
+          <span class="font-semibold">Nombre</span>
+          <input type="text" formControlName="nombre"
+                 class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100"
+                 placeholder="Nombre completo o usuario">
+          @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+            <p class="text-xs text-rose-600">Ingresa un nombre válido de al menos 3 caracteres.</p>
+          }
+        </label>
+
+        <label class="space-y-2 text-sm text-slate-700">
+          <span class="font-semibold">Contraseña</span>
+          <input type="password" formControlName="contrasena"
+                 class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100"
+                 placeholder="Contraseña segura">
+          @if (form.controls.contrasena.touched && form.controls.contrasena.invalid) {
+            <p class="text-xs text-rose-600">La contraseña debe tener mínimo 6 caracteres.</p>
+          }
+        </label>
+
+        <label class="space-y-2 text-sm text-slate-700">
+          <span class="font-semibold">Rol</span>
+          <select formControlName="rol"
+                  class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100 bg-white">
+            @for (role of roles; track role.value) {
+              <option [value]="role.value">{{ role.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="space-y-2 text-sm text-slate-700">
+          <span class="font-semibold">Fecha de creación</span>
+          <input type="date" formControlName="creado"
+                 class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100 bg-slate-50">
+        </label>
+
+        <label class="space-y-2 text-sm text-slate-700">
+          <span class="font-semibold">Fecha de actualización</span>
+          <input type="date" formControlName="actualizado" readonly
+                 class="w-full rounded-2xl border border-slate-300 px-4 py-3 outline-none bg-slate-100 text-slate-500 cursor-not-allowed">
+        </label>
+
+        <div class="lg:col-span-2 flex flex-col gap-4 rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <label class="inline-flex items-center gap-3 text-sm font-medium text-slate-700">
+            <input type="checkbox" formControlName="activo"
+                   class="h-5 w-5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500">
+            Usuario activo
+          </label>
+
+          <div class="flex flex-wrap gap-3">
+            <button type="button" (click)="resetForm()"
+                    class="rounded-2xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+              Limpiar formulario
+            </button>
+            <button type="submit" [disabled]="saving()"
+                    class="rounded-2xl bg-[#07183D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D2B6E] disabled:cursor-not-allowed disabled:opacity-60">
+              {{ saving() ? 'Guardando...' : submitLabel() }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section class="grid gap-4 md:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-[11px] uppercase tracking-[.24em] text-slate-500 font-semibold">Total usuarios</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900">{{ stats().total }}</p>
+        <p class="mt-1 text-sm text-slate-500">Listado cargado desde users/list_all_users.</p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-[11px] uppercase tracking-[.24em] text-slate-500 font-semibold">Activos</p>
+        <p class="mt-2 text-2xl font-bold text-emerald-700">{{ stats().activos }}</p>
+        <p class="mt-1 text-sm text-slate-500">Usuarios habilitados para operar.</p>
+      </article>
+
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-[11px] uppercase tracking-[.24em] text-slate-500 font-semibold">Inactivos</p>
+        <p class="mt-2 text-2xl font-bold text-rose-700">{{ stats().inactivos }}</p>
+        <p class="mt-1 text-sm text-slate-500">Usuarios deshabilitados temporalmente.</p>
+      </article>
+    </section>
+
+    <section class="rounded-3xl bg-white border border-slate-200 shadow-[0_18px_50px_rgba(15,23,42,0.08)] overflow-hidden">
+      <div class="flex flex-col gap-4 border-b border-slate-200 px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-[.25em] text-slate-500 font-semibold">Usuarios registrados</p>
+          <h2 class="mt-1 text-xl font-bold text-slate-900">Selecciona un usuario para editarlo</h2>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="relative">
+            <input type="text"
+                   [value]="search()"
+                   (input)="search.set(($any($event.target).value || '').toString())"
+                   class="w-full sm:w-80 rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 pl-11 text-sm outline-none transition focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100"
+                   placeholder="Buscar por nombre, rol, estado o ID">
+            <svg class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.35-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <button type="button" (click)="refreshUsers()"
+                  class="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+            Actualizar lista
+          </button>
+        </div>
+      </div>
+
+      @if (loadingUsers()) {
+        <div class="px-6 py-10 text-center text-sm text-slate-500">Cargando usuarios...</div>
+      } @else if (visibleUsers().length === 0) {
+        <div class="px-6 py-10 text-center">
+          <p class="text-sm font-semibold text-slate-900">No hay usuarios para mostrar</p>
+          <p class="mt-1 text-sm text-slate-500">Prueba limpiando el filtro de búsqueda o verifica el endpoint.</p>
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[.18em] text-slate-500">Usuario</th>
+                <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[.18em] text-slate-500">Rol</th>
+                <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[.18em] text-slate-500">Estado</th>
+                <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[.18em] text-slate-500">Creado</th>
+                <th class="px-6 py-3 text-left text-[11px] font-semibold uppercase tracking-[.18em] text-slate-500">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              @for (user of visibleUsers(); track user.id) {
+                <tr class="transition hover:bg-slate-50" [class.bg-cyan-50]="selectedUser()?.id === user.id">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[#07183D] text-xs font-bold text-white shadow-sm">
+                        {{ userBadge(user) }}
+                      </div>
+                      <div>
+                        <p class="font-semibold text-slate-900">{{ user.nombre }}</p>
+                        <p class="text-sm text-slate-500">ID {{ user.id }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-slate-700">{{ roleLabel(user.rol) }}</td>
+                  <td class="px-6 py-4">
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold"
+                          [class.bg-emerald-50]="user.activo"
+                          [class.text-emerald-700]="user.activo"
+                          [class.bg-rose-50]="!user.activo"
+                          [class.text-rose-700]="!user.activo">
+                      {{ user.activo ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-slate-600">{{ user.creado || 'Sin fecha' }}</td>
+                  <td class="px-6 py-4">
+                    <button type="button" (click)="selectUser(user)"
+                            class="inline-flex items-center rounded-2xl bg-[#07183D] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0D2B6E]">
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (selectedUser()) {
+      <section class="rounded-3xl border border-cyan-200 bg-cyan-50 px-6 py-4 text-sm text-cyan-900">
+        Estás editando a <span class="font-semibold">{{ selectedUser()?.nombre }}</span>. Cambia los datos y pulsa “Actualizar usuario”.
+      </section>
+    }
+  </div>
+</div>

@@ -1,0 +1,86 @@
+<div class="flex h-screen font-sans">
+
+  <!-- Izquierda: Branding -->
+  <div class="flex-1 bg-[#07183D] flex flex-col items-center justify-center px-12 relative overflow-hidden">
+    <div class="absolute w-96 h-96 rounded-full border border-[#2EC4C4]/10 -top-24 -left-24 pointer-events-none"></div>
+    <div class="absolute w-[500px] h-[500px] rounded-full border border-[#F5B800]/8 -bottom-36 -right-36 pointer-events-none"></div>
+
+    <div class="relative z-10 text-center fade-in">
+      <div class="cont_img w-56 h-56 mx-auto mb-6">
+        <img src="/public/logo.png" alt="Logo" class="w-auto h- rounded">
+      </div>
+      
+      <!-- <h1 class="text-3xl font-bold text-white tracking-widest">AUROLOGIX</h1> -->
+      <p class="text-sm text-white/35 mt-1.5 tracking-widest uppercase">Warehouse Management System</p>
+
+      <div class="mt-10 space-y-3 text-left max-w-xs mx-auto">
+        @for (f of features; track f.text) {
+          <div class="flex items-center gap-3 text-white/50 text-sm">
+            <div class="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center flex-shrink-0">
+              <svg class="w-4 h-4 text-[#2EC4C4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="f.icon"/>
+              </svg>
+            </div>
+            {{ f.text }}
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Derecha: Formulario -->
+  <div class="w-[400px] bg-gray-50 flex items-center justify-center p-10">
+    <div class="bg-white rounded-2xl border border-gray-200 p-8 w-full fade-in shadow-sm">
+      <h2 class="text-xl font-bold text-[#0D2B6E]">Iniciar sesión</h2>
+      <p class="text-xs text-gray-400 mt-1 mb-7">Accede con tu cuenta corporativa</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+        <div class="mb-4">
+          <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-1.5 font-medium">Usuario</label>
+          <input type="text" formControlName="name" autocomplete="username"
+                 placeholder="Nombre de usuario"
+                 class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-800 transition-colors"
+                 [class.border-red-300]="nameInvalid" [class.border-gray-200]="!nameInvalid">
+          @if (nameInvalid) { <p class="text-[11px] text-red-500 mt-1">Requerido</p> }
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-[10px] text-gray-500 uppercase tracking-wider mb-1.5 font-medium">Contraseña</label>
+          <input type="password" formControlName="password" autocomplete="current-password"
+                 placeholder="••••••••"
+                 class="w-full border rounded-lg px-3 py-2.5 text-sm text-gray-800 transition-colors"
+                 [class.border-red-300]="passInvalid" [class.border-gray-200]="!passInvalid">
+          @if (passInvalid) { <p class="text-[11px] text-red-500 mt-1">Requerida</p> }
+        </div>
+
+        @if (error()) {
+          <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            {{ error() }}
+          </div>
+        }
+
+        <button type="submit" [disabled]="loading()"
+                class="w-full bg-[#07183D] text-white py-2.5 rounded-lg text-sm font-semibold mt-1
+                       hover:bg-[#0D2B6E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+          @if (loading()) {
+            <span class="flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+              Verificando...
+            </span>
+          } @else { Ingresar al sistema → }
+        </button>
+
+      </form>
+      <p class="text-center text-[10px] text-gray-300 mt-5">Acceso restringido — Solo personal autorizado</p>
+    </div>
+  </div>
+
+
+</div>

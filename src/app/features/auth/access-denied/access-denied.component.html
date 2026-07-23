@@ -1,0 +1,46 @@
+<div class="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-10 max-w-md w-full text-center fade-in">
+
+    <!-- Ícono -->
+    <div class="w-16 h-16 rounded-full bg-[#E63946]/10 flex items-center justify-center mx-auto mb-5">
+      <svg class="w-8 h-8 text-[#E63946]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008z"/>
+      </svg>
+    </div>
+
+    <!-- Código de error -->
+    <div class="text-6xl font-black text-gray-100 mb-2 leading-none">403</div>
+
+    <!-- Título -->
+    <h1 class="text-xl font-bold text-[#0D2B6E] mb-2">Acceso denegado</h1>
+
+    <!-- Descripción -->
+    <p class="text-sm text-gray-500 leading-relaxed mb-6">
+      No tienes permisos para acceder a esta sección.<br>
+      Si crees que esto es un error, contacta al administrador.
+    </p>
+
+    <!-- Botón volver -->
+    <button (click)="goHome()"
+            class="inline-flex items-center gap-2 bg-[#07183D] text-white px-6 py-2.5 rounded-lg
+                   text-sm font-semibold hover:bg-[#0D2B6E] transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+      </svg>
+      Volver a mi página
+    </button>
+
+    <!-- Logo pequeño -->
+    <div class="mt-8 flex items-center justify-center gap-2 text-gray-300">
+      <svg width="20" height="20" viewBox="0 0 40 40" fill="none">
+        <rect x="2"  y="2"  width="17" height="17" rx="5" fill="#2EC4C4" opacity=".4"/>
+        <rect x="21" y="2"  width="17" height="17" rx="5" fill="#E63946" opacity=".4"/>
+        <rect x="2"  y="21" width="17" height="17" rx="5" fill="#0D2B6E" opacity=".4"/>
+        <rect x="21" y="21" width="17" height="17" rx="5" fill="#F5B800" opacity=".4"/>
+      </svg>
+      <span class="text-[11px] tracking-widest uppercase font-semibold">Aurologix WMS</span>
+    </div>
+
+  </div>
+</div>

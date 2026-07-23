@@ -1,0 +1,217 @@
+<div class="space-y-5 fade-in">
+
+  @if (success()) {
+    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-emerald-800">¡Orden creada exitosamente!</p>
+          <p class="text-xs text-emerald-600">Registrada en el sistema.</p>
+        </div>
+      </div>
+      <button (click)="resetSuccess()" class="text-emerald-600 hover:text-emerald-800 text-xs underline">Nueva orden</button>
+    </div>
+  }
+
+  <div class="grid grid-cols-2 gap-5">
+
+    <!-- Izquierda -->
+    <div class="space-y-4">
+
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-[#0D2B6E] mb-4">Datos de la orden</h3>
+        <form [formGroup]="form" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">Código</label>
+            <input formControlName="codigo" placeholder="ORD-2026-001"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700"
+                   [class.border-red-300]="form.get('codigo')?.invalid && form.get('codigo')?.touched">
+            @if (form.get('codigo')?.invalid && form.get('codigo')?.touched) {
+              <p class="text-[10px] text-red-500 mt-0.5">Requerido</p>
+            }
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">Cliente</label>
+            <input formControlName="cliente" placeholder="Nombre del cliente"
+                   class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700"
+                   [class.border-red-300]="form.get('cliente')?.invalid && form.get('cliente')?.touched">
+            @if (form.get('cliente')?.invalid && form.get('cliente')?.touched) {
+              <p class="text-[10px] text-red-500 mt-0.5">Requerido</p>
+            }
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">Tipo</label>
+            <select formControlName="tipo"
+                    class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 bg-white"
+                    [class.border-red-300]="form.get('tipo')?.invalid && form.get('tipo')?.touched">
+              <option value="">Selecciona una opción</option>
+              @for (option of tipoOrdenSalida; track option) {
+                <option [value]="option">{{ option }}</option>
+              }
+            </select>
+            @if (form.get('tipo')?.invalid && form.get('tipo')?.touched) {
+              <p class="text-[10px] text-red-500 mt-0.5">Requerido</p>
+            }
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 font-medium">Detalles</label>
+            <textarea formControlName="detalles" rows="3" placeholder="Describe la orden de salida"
+                      class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 resize-none"
+                      [class.border-red-300]="form.get('detalles')?.invalid && form.get('detalles')?.touched"></textarea>
+            @if (form.get('detalles')?.invalid && form.get('detalles')?.touched) {
+              <p class="text-[10px] text-red-500 mt-0.5">Requerido</p>
+            }
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-xl border border-gray-100 p-5">
+        <h3 class="text-sm font-semibold text-[#0D2B6E] mb-3">Buscar item del inventario</h3>
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+               fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input [value]="searchQuery()" (input)="onSearchInput($event)"
+                 placeholder="Escribe 2+ caracteres para buscar..."
+                 class="w-full border border-gray-200 rounded-lg pl-10 pr-10 py-2.5 text-sm text-gray-700">
+          @if (searching()) {
+            <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 animate-spin"
+                 fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          }
+        </div>
+
+        @if (searchResults().length > 0) {
+          <div class="mt-2 border border-gray-200 rounded-lg overflow-hidden">
+            @for (item of searchResults(); track item.id) {
+              <div class="flex items-center justify-between px-4 py-3 border-b border-gray-50 last:border-0 hover:bg-[#2EC4C4]/5 transition-colors">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-[#0D2B6E] truncate">{{ item.descripcion }}</p>
+                  <p class="text-[10px] text-gray-400 mt-0.5">Cód: {{ item.cod_item }} &bull; {{ item.tipo_item }} &bull; {{ item.unidad_medida }}</p>
+                  <p class="text-[10px] text-gray-400 mt-0.5">Lote: {{ item.lote }} </p>
+                </div>
+                <div class="flex items-center gap-3 flex-shrink-0 ml-3">
+                  <span class="text-xs font-bold" [class.text-emerald-600]="item.cantidad > 0" [class.text-gray-400]="!item.cantidad">
+                    Stock: {{ item.cantidad }}
+                  </span>
+                  @if (item.cantidad > 0) {
+                    <button (click)="addItem(item)"
+                            class="bg-[#2EC4C4] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#26AAAA] transition-colors">
+                      + Agregar
+                    </button>
+                  } @else {
+                    <span class="bg-gray-100 text-gray-400 text-xs px-3 py-1.5 rounded-lg">Sin stock</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+        @if (searchQuery().length >= 2 && !searching() && searchResults().length === 0) {
+          <p class="text-xs text-gray-400 text-center py-3">Sin resultados para "{{ searchQuery() }}"</p>
+        }
+      </div>
+    </div>
+
+    <!-- Derecha: lista de items -->
+    <div class="bg-white rounded-xl border border-gray-100 flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-gray-50">
+        <h3 class="text-sm font-semibold text-[#0D2B6E]">Items de la orden</h3>
+        <span class="bg-blue-50 text-blue-700 text-[10px] font-semibold px-2 py-0.5 rounded-full">
+          {{ items().length }} item{{ items().length !== 1 ? 's' : '' }}
+        </span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto">
+        @if (items().length === 0) {
+          <div class="flex flex-col items-center justify-center py-12 text-gray-300">
+            <svg class="w-10 h-10 mb-3 text-gray-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p class="text-sm">Agrega items desde el buscador</p>
+          </div>
+        } @else {
+          @for (item of items(); track item.id_item) {
+            <div class="px-5 py-4 border-b border-gray-50 last:border-0 hover:bg-gray-50/30">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-[#0D2B6E] truncate">{{ item.nombre_item }}</p>
+                  <div class="flex gap-2 mt-1">
+                    @if (item.cod_posicion_origen) {
+                      <span class="text-[10px] bg-[#2EC4C4]/10 text-[#2EC4C4] font-medium px-2 py-0.5 rounded-full">
+                        {{ item.cod_posicion_origen }}</span>
+                    }
+                    <span class="text-[10px] text-gray-400">{{ item.unidad_medida }}</span>
+                  </div>
+                </div>
+                <button (click)="removeItem(item.id_item)"
+                        class="text-gray-300 hover:text-[#E63946] transition-colors p-1 rounded flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 gap-2 mt-3">
+                <div>
+                  <label class="block text-[9px] text-gray-400 uppercase tracking-wider mb-1">
+                    Cantidad <span class="text-emerald-600">(máx {{ item.maxCantidad }})</span>
+                  </label>
+                  <input type="number" [value]="item.cantidad" [min]="1" [max]="item.maxCantidad"
+                         (change)="updateQty(item.id_item, $event)"
+                         class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm text-gray-700">
+                </div>
+                <div>
+                  <label class="block text-[9px] text-gray-400 uppercase tracking-wider mb-1">Lote</label>
+                  <input type="text" [value]="item.lote" placeholder="Ej: lot01" disabled="!item.lote"
+                         (change)="updateLote(item.id_item, $event)"
+                         class="w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm text-gray-700">
+                </div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+
+      <div class="px-5 py-4 border-t border-gray-50">
+        @if (submitError()) {
+          <div class="mb-3 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600 flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            {{ submitError() }}
+          </div>
+        }
+        <div class="flex gap-2 justify-end">
+          <button type="button" class="px-4 py-2 text-sm text-gray-500 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+            Cancelar
+          </button>
+          <button (click)="onSubmit()" [disabled]="!canSubmit()"
+                  class="flex items-center gap-2 px-5 py-2 bg-[#07183D] text-white text-sm font-semibold
+                         rounded-lg hover:bg-[#0D2B6E] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            @if (submitting()) {
+              <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+              Creando...
+            } @else {
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+              Crear orden
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
