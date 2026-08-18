@@ -30,5 +30,6 @@ export const USER_ROLES = [
   { value: 2, label: 'Administrador' },
   { value: 3, label: 'Auditor' },
   { value: 4, label: 'Supervisor' },
-  { value: 5, label: 'Facturacion' }
+  { value: 5, label: 'Facturacion' },
+  { value: 6, label: 'Inventarios' }
 ] as const;

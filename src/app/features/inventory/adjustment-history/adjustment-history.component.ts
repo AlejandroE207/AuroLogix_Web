@@ -85,6 +85,7 @@ export class AdjustmentHistoryComponent implements OnInit, OnDestroy {
     switch (tipo) {
       case 'MODIFICACION': return '✏ Modificación';
       case 'ELIMINACION':  return '🗑 Eliminación';
+      case 'Inventario_Ciclico': return '📦 Inventario Cíclico';
       default:             return tipo;
     }
   }
